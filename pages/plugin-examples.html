@@ -13,17 +13,33 @@ Pure HTML, CSS, and js without runtime framework dependencies (React, Vue, jQuer
       try {
         var d = document.documentElement;
         var t = localStorage.getItem('xa:theme') || 'system';
-        var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        var dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
         d.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
-        d.setAttribute('data-xa-sidebar-theme', dark ? 'dark' : 'light');
+
+        var sm = localStorage.getItem('xa:sidebar-mode') || 'follow';
+        d.setAttribute('data-xa-sidebar-mode', sm);
+
+        var st = JSON.parse(localStorage.getItem('xa:sidebar-theme') || 'null');
+        if (sm === 'follow' && (!st || !st.vars)) {
+          d.setAttribute('data-xa-sidebar-theme', dark ? 'dark' : 'light');
+        } else {
+          if (st && st.preset) d.setAttribute('data-xa-sidebar-theme', st.preset);
+          if (st && st.vars) {
+            for (var k in st.vars) d.style.setProperty(k, st.vars[k]);
+          }
+        }
+
         d.setAttribute('data-xa-sidebar-state', localStorage.getItem('xa:sidebar-state') || 'expanded');
+        var acc = localStorage.getItem('xa:accent');
+        if (acc) d.setAttribute('data-xa-accent', acc);
+        var rad = localStorage.getItem('xa:radius');
+        if (rad) d.setAttribute('data-xa-radius', rad);
       } catch (e) {}
     })();
   </script>
   <link rel="preload" href="../assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/vendor/bootstrap/bootstrap.min.css">
   <link rel="stylesheet" href="../assets/css/app.min.css">
-  <link rel="stylesheet" href="../assets/css/plugin-integrations.css">
 </head>
 <body>
   <a class="xa-skip-link" href="#main">Skip to content</a>
@@ -194,9 +210,17 @@ Pure HTML, CSS, and js without runtime framework dependencies (React, Vue, jQuer
       </div>
     </aside>
     <div class="xa-shell__body">
-      <header class="navbar xa-topbar"><div class="xa-topbar__left"><button class="btn btn-ghost btn-icon d-lg-none" type="button" data-xa-sidebar-toggle aria-label="Open Sidebar"><svg class="xa-icon" aria-hidden="true"><use href="../assets/icons/sprite.svg#menu"/></svg></button><button class="btn btn-ghost btn-icon d-none d-lg-inline-flex" type="button" data-xa-sidebar-toggle aria-label="Collapse Sidebar"><svg class="xa-icon" aria-hidden="true"><use href="../assets/icons/sprite.svg#panel-left"/></svg></button><nav aria-label="Breadcrumb" class="d-none d-sm-block"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../index.html">Application</a></li><li class="breadcrumb-item active" aria-current="page">Plugin UI</li></ol></nav></div><div class="xa-topbar__right">
+      <header class="navbar xa-topbar"><div class="xa-topbar__left"><button class="btn btn-ghost btn-icon d-lg-none" type="button" data-xa-sidebar-toggle aria-label="Open Sidebar"><svg class="xa-icon" aria-hidden="true"><use href="../assets/icons/sprite.svg#menu"/></svg></button><button class="btn btn-ghost btn-icon d-none d-lg-inline-flex" type="button" data-xa-sidebar-toggle aria-label="Collapse Sidebar (Ctrl+B)"><svg class="xa-icon" aria-hidden="true"><use href="../assets/icons/sprite.svg#panel-left"/></svg></button><nav aria-label="Breadcrumb" class="d-none d-sm-block"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../index.html">Application</a></li><li class="breadcrumb-item active" aria-current="page">Plugin UI</li></ol></nav></div><div class="xa-topbar__right">
+          <button class="btn btn-outline-secondary btn-sm d-none d-md-inline-flex align-items-center gap-2 text-muted" type="button" data-xa-command-open aria-label="Quick Search">
+            <svg class="xa-icon" aria-hidden="true"><use href="../assets/icons/sprite.svg#search"/></svg>
+            <span>Search anything...</span>
+            <kbd class="badge bg-secondary-subtle text-secondary-emphasis border">Ctrl K</kbd>
+          </button>
           <button class="btn btn-ghost btn-icon" type="button" data-xa-theme-toggle aria-label="Toggle Theme">
             <svg class="xa-icon" aria-hidden="true"><use href="../assets/icons/sprite.svg#sun"/></svg>
+          </button>
+          <button class="btn btn-ghost btn-icon" type="button" data-bs-toggle="offcanvas" data-bs-target="#xaCustomizer" aria-label="Theme Customizer">
+            <svg class="xa-icon" aria-hidden="true"><use href="../assets/icons/sprite.svg#palette"/></svg>
           </button>
           <!-- Notifications Dropdown -->
           <div class="dropdown">
@@ -237,8 +261,72 @@ Pure HTML, CSS, and js without runtime framework dependencies (React, Vue, jQuer
           <section class="col-12 col-xl-6" aria-labelledby="select2-title"><div class="card h-100"><div class="card-header"><h2 id="select2-title" class="card-title h6 mb-1">Select2</h2><p class="card-subtitle">Selection, dropdown, selected results, and a consistent focus ring.</p></div><div class="card-body"><label class="form-label" for="select2-demo">Choose a province</label><select id="select2-demo" class="form-select" aria-describedby="select2-help"><option>California</option><option>New York</option><option>Texas</option></select><div id="select2-help" class="form-text">This markup can be upgraded directly by Select2 without changing Bootstrap classes.</div><div class="select2-container select2-container--default mt-4" aria-label="Select2 preview"><span class="select2-selection select2-selection--single d-flex align-items-center justify-content-between px-3"><span class="select2-selection__rendered">California</span><span aria-hidden="true">⌄</span></span></div></div></div></section>
         </div>
       </main>
+
+      <footer class="mt-auto py-3 px-4 border-top text-center text-muted small">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+          <span>&copy; 2026 <strong>Xakti Admin</strong>. Built with Bootstrap 5 & shadcn styling.</span>
+          <div class="d-flex gap-3">
+            <a href="../documentation.html" class="text-muted text-decoration-none">Guide</a>
+            <a href="components.html" class="text-muted text-decoration-none">Components</a>
+            <a href="blank.html" class="text-muted text-decoration-none">Starter</a>
+          </div>
+        </div>
+      </footer>
     </div>
   </div>
-  <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script><script src="../assets/js/app.bundle.js" defer></script>
+
+  <!-- Customizer -->
+  <div class="offcanvas offcanvas-end xa-customizer" id="xaCustomizer" tabindex="-1" aria-labelledby="xaCustomizerTitle">
+    <div class="offcanvas-header">
+      <div>
+        <h5 class="offcanvas-title fw-semibold" id="xaCustomizerTitle">Theme Customizer</h5>
+        <p class="text-muted small mb-0">Change the style, sidebar color, and accent</p>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+      <div class="xa-customizer__section">
+        <div class="xa-customizer__section-title">Appearance Mode</div>
+        <div class="btn-group w-100" role="group">
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-xa-theme-toggle="light" data-xa-theme-value="light">Light</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-xa-theme-toggle="dark" data-xa-theme-value="dark">Dark</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-xa-theme-toggle="system" data-xa-theme-value="system">System</button>
+        </div>
+      </div>
+      <div class="xa-customizer__section">
+        <div class="xa-customizer__section-title">Sidebar Mode</div>
+        <div class="btn-group w-100" role="group" aria-label="Sidebar Mode">
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-xa-sidebar-mode-toggle="follow" data-xa-sidebar-mode-value="follow">Follow Theme</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-xa-sidebar-mode-toggle="light" data-xa-sidebar-mode-value="light">Light</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-xa-sidebar-mode-toggle="dark" data-xa-sidebar-mode-value="dark">Dark</button>
+        </div>
+      </div>
+      <div class="xa-customizer__section">
+        <div class="d-flex align-items-center justify-content-between mb-2"><span class="xa-customizer__section-title mb-0">Sidebar Presets</span><span class="badge text-bg-secondary">10 Options</span></div>
+        <div class="xa-swatches-grid">
+          <button type="button" class="xa-swatch-btn" data-xa-sidebar-preset="light"><span class="xa-swatch-circle" style="background-color: #fafafa;"></span> Light</button>
+          <button type="button" class="xa-swatch-btn" data-xa-sidebar-preset="dark"><span class="xa-swatch-circle" style="background-color: #09090b;"></span> Dark</button>
+          <button type="button" class="xa-swatch-btn" data-xa-sidebar-preset="zinc"><span class="xa-swatch-circle" style="background-color: #18181b;"></span> Zinc</button>
+          <button type="button" class="xa-swatch-btn" data-xa-sidebar-preset="slate"><span class="xa-swatch-circle" style="background-color: #0f172a;"></span> Slate</button>
+          <button type="button" class="xa-swatch-btn" data-xa-sidebar-preset="blue"><span class="xa-swatch-circle" style="background-color: #172554;"></span> Blue</button>
+          <button type="button" class="xa-swatch-btn" data-xa-sidebar-preset="indigo"><span class="xa-swatch-circle" style="background-color: #1e1b4b;"></span> Indigo</button>
+          <button type="button" class="xa-swatch-btn" data-xa-sidebar-preset="violet"><span class="xa-swatch-circle" style="background-color: #2e1065;"></span> Violet</button>
+          <button type="button" class="xa-swatch-btn" data-xa-sidebar-preset="emerald"><span class="xa-swatch-circle" style="background-color: #064e3b;"></span> Emerald</button>
+          <button type="button" class="xa-swatch-btn" data-xa-sidebar-preset="rose"><span class="xa-swatch-circle" style="background-color: #4c0519;"></span> Rose</button>
+          <button type="button" class="xa-swatch-btn" data-xa-sidebar-preset="amber"><span class="xa-swatch-circle" style="background-color: #451a03;"></span> Amber</button>
+        </div>
+      </div>
+      <div class="xa-customizer__section"><div class="xa-customizer__section-title">Custom Sidebar Color</div><div class="xa-custom-color-picker"><input type="color" class="xa-color-input" id="xaColorPickerPlugins" data-xa-sidebar-picker value="#0f172a" aria-label="Choose a custom sidebar color"><label for="xaColorPickerPlugins" class="small text-muted mb-0">Choose any color (text auto-contrast is calculated automatically)</label></div></div>
+      <div class="xa-customizer__section"><div class="xa-customizer__section-title">Global Accent Color</div><div class="d-flex flex-wrap gap-2"><button type="button" class="btn btn-outline-secondary btn-sm" data-xa-accent-value="zinc">Zinc</button><button type="button" class="btn btn-outline-secondary btn-sm" data-xa-accent-value="blue">Blue</button><button type="button" class="btn btn-outline-secondary btn-sm" data-xa-accent-value="green">Green</button><button type="button" class="btn btn-outline-secondary btn-sm" data-xa-accent-value="orange">Orange</button><button type="button" class="btn btn-outline-secondary btn-sm" data-xa-accent-value="rose">Rose</button><button type="button" class="btn btn-outline-secondary btn-sm" data-xa-accent-value="violet">Violet</button></div></div>
+      <div class="xa-customizer__section"><div class="xa-customizer__section-title">Corner Radius</div><div class="btn-group w-100" role="group" aria-label="Radius"><button type="button" class="btn btn-outline-secondary btn-sm" data-xa-radius-value="0">0</button><button type="button" class="btn btn-outline-secondary btn-sm" data-xa-radius-value="0.3">0.3</button><button type="button" class="btn btn-outline-secondary btn-sm" data-xa-radius-value="0.5">0.5</button><button type="button" class="btn btn-outline-secondary btn-sm" data-xa-radius-value="0.75">0.75</button><button type="button" class="btn btn-outline-secondary btn-sm" data-xa-radius-value="1">1.0</button></div></div>
+      <div class="xa-customizer__section d-flex gap-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm flex-fill" data-xa-reset-customizer>Reset to Default</button>
+        <button type="button" class="btn btn-primary btn-sm flex-fill" data-xa-export-theme>Copy JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+  <script src="../assets/js/app.bundle.js" defer></script>
 </body>
 </html>
