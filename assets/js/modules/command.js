@@ -44,9 +44,17 @@ export function close() {
   }
 }
 
+function getRootPrefix() {
+  const path = window.location.pathname || '';
+  const idx = path.lastIndexOf('/pages/');
+  if (idx === -1) return '';
+  const rest = path.slice(idx + '/pages/'.length);
+  const depth = rest.split('/').length;
+  return '../'.repeat(depth);
+}
+
 function createModalElement() {
-  const isInsidePages = window.location.pathname.includes('/pages/');
-  const prefix = isInsidePages ? '../' : '';
+  const prefix = getRootPrefix();
 
   const div = document.createElement('div');
   div.className = 'modal fade xa-command-dialog';
@@ -98,9 +106,7 @@ function createModalElement() {
       items.forEach(it => {
         let hrefAttr = '#';
         if (it.href) {
-          hrefAttr = isInsidePages
-            ? (it.href.startsWith('pages/') ? it.href.replace('pages/', '') : '../' + it.href)
-            : it.href;
+          hrefAttr = prefix + it.href;
         }
 
         html += `
