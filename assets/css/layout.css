@@ -70,7 +70,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--sidebar-border);
   gap: 0.75rem;
 }
 
